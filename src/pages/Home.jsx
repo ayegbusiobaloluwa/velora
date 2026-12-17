@@ -7,14 +7,14 @@ import Newsletter from "../components/Newsletter";
 
 const Home = () => {
   return (
-    <>
+    <main>
       <Hero />
       <Featured />
       <Products />
       <Benefits />
       <Testimonials />
       <Newsletter />
-    </>
+    </main>
   );
 };
 

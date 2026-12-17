@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   FiMenu,
   FiX,
@@ -8,7 +8,7 @@ import {
   FiSun,
   FiMoon,
 } from "react-icons/fi";
-import { Link } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 
 import CartDrawer from "../CartDrawer";
 import { useCart } from "../../context/CartContext";
@@ -16,10 +16,19 @@ import { useWishlist } from "../../context/WishlistContext";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/useAuth";
 
+const navigationLinks = [
+  { to: "/", label: "Home", end: true },
+  { to: "/shop", label: "Shop" },
+  { to: "/about", label: "Our story" },
+  { to: "/contact", label: "Contact" },
+  { to: "/orders", label: "Orders" },
+];
+
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
+  const location = useLocation();
 
   const { cartCount } = useCart();
   const { wishlistCount } = useWishlist();
@@ -27,267 +36,201 @@ const Navbar = () => {
   const { user } = useAuth();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 30);
-    };
+    setMenuOpen(false);
+  }, [location.pathname]);
 
-    window.addEventListener("scroll", handleScroll);
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 24);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  const navLinkClass = ({ isActive }) =>
+    `relative py-2 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-[#816444] after:transition-transform dark:after:bg-[#d1b18d] ${
+      isActive
+        ? "text-[#816444] after:scale-x-100 dark:text-[#d1b18d]"
+        : "text-[#514b44] after:scale-x-0 hover:text-[#816444] hover:after:scale-x-100 dark:text-[#e8e1d8] dark:hover:text-[#d1b18d]"
+    }`;
+
+  const iconButtonClass =
+    "relative grid h-10 w-10 place-items-center rounded-full text-[#37312a] transition hover:bg-black/5 hover:text-[#816444] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#816444] dark:text-[#f3eee7] dark:hover:bg-white/10 dark:hover:text-[#d1b18d]";
 
   return (
     <>
-          <header
-            className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-             scrolled
-            ? "bg-white/90 dark:bg-gray-900/90 backdrop-blur-lg shadow-md"
-            : "bg-white dark:bg-gray-900 shadow-sm"
-              }`}
-            >
-        <nav className="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center text-gray-900 dark:text-white">
-
-          {/* Logo */}
+      <header
+        className={`fixed inset-x-0 top-0 z-50 border-b transition-all duration-300 ${
+          scrolled
+            ? "border-black/10 bg-[#faf9f6]/95 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-[#11100f]/95"
+            : "border-transparent bg-[#faf9f6]/90 dark:bg-[#11100f]/90"
+        }`}
+      >
+        <nav
+          aria-label="Main navigation"
+          className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
+        >
           <Link
             to="/"
-            className="text-2xl font-semibold tracking-[0.28em] transition hover:opacity-70 sm:text-3xl"
+            className="font-display text-[1.65rem] font-semibold tracking-[0.2em] text-[#211d19] transition hover:text-[#816444] dark:text-[#f8f4ed] dark:hover:text-[#d1b18d] sm:text-3xl"
             aria-label="VELORA home"
           >
             VELORA
           </Link>
 
-          {/* Desktop Menu */}
-          <ul className="hidden lg:flex items-center gap-10 uppercase text-sm font-medium">
-            <li>
-              <Link
-                to="/"
-                className="hover:text-gray-500 dark:hover:text-gray-300 transition"
+          <div className="hidden items-center gap-8 lg:flex xl:gap-10">
+            {navigationLinks.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={navLinkClass}
               >
-                Home
-              </Link>
-            </li>
+                {item.label}
+              </NavLink>
+            ))}
+          </div>
 
-            <li>
-              <Link
-                to="/shop"
-                className="hover:text-gray-500 dark:hover:text-gray-300 transition"
-              >
-                Shop
-              </Link>
-            </li>
-
-            <li>
-              <Link
-                to="/about"
-                className="hover:text-gray-500 dark:hover:text-gray-300 transition"
-              >
-                About
-              </Link>
-            </li>
-
-            <li>
-              <Link
-                to="/contact"
-                className="hover:text-gray-500 dark:hover:text-gray-300 transition"
-              >
-                Contact
-              </Link>
-            </li>
-
-            <li>
-              <Link
-                to="/orders"
-                className="hover:text-gray-500 dark:hover:text-gray-300 transition"
-              >
-                Orders
-              </Link>
-            </li>
-          </ul>
-
-          {/* Desktop Icons */}
-          <div className="hidden lg:flex items-center gap-6">
-
-            {/* Dark Mode */}
+          <div className="hidden items-center gap-1 lg:flex">
             <button
+              type="button"
               onClick={toggleDarkMode}
-              className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition"
-              aria-label="Toggle dark mode"
+              className={iconButtonClass}
+              aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
               title={darkMode ? "Light mode" : "Dark mode"}
             >
-              {darkMode ? (
-                <FiSun size={22} />
-              ) : (
-                <FiMoon size={22} />
-              )}
+              {darkMode ? <FiSun size={19} /> : <FiMoon size={19} />}
             </button>
 
-            {/* Wishlist */}
             <Link
               to="/wishlist"
-              className="relative hover:text-red-500 transition"
-              aria-label="Wishlist"
+              className={iconButtonClass}
+              aria-label={`Wishlist${wishlistCount ? `, ${wishlistCount} items` : ""}`}
+              title="Wishlist"
             >
-              <FiHeart size={22} />
-
+              <FiHeart size={19} />
               {wishlistCount > 0 && (
-                <span className="absolute -top-2 -right-2 flex items-center justify-center w-5 h-5 rounded-full bg-red-500 text-white text-xs">
+                <span className="absolute right-0.5 top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-[#816444] px-1 text-[9px] font-semibold text-white dark:bg-[#d1b18d] dark:text-[#211d19]">
                   {wishlistCount}
                 </span>
               )}
             </Link>
 
-            {/* Cart */}
             <button
+              type="button"
               onClick={() => setCartOpen(true)}
-              className="relative hover:text-gray-500 dark:hover:text-gray-300 transition"
-              aria-label="Shopping cart"
+              className={iconButtonClass}
+              aria-label={`Shopping cart${cartCount ? `, ${cartCount} items` : ""}`}
+              title="Shopping cart"
             >
-              <FiShoppingBag size={22} />
-
+              <FiShoppingBag size={19} />
               {cartCount > 0 && (
-                <span className="absolute -top-2 -right-2 flex items-center justify-center w-5 h-5 rounded-full bg-black dark:bg-white text-white dark:text-black text-xs">
+                <span className="absolute right-0.5 top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-[#211d19] px-1 text-[9px] font-semibold text-white dark:bg-[#f4eee5] dark:text-[#211d19]">
                   {cartCount}
                 </span>
               )}
             </button>
 
-            {/* Account */}
             <Link
               to={user ? "/account" : "/login"}
-              className="transition hover:text-gray-500 dark:hover:text-gray-300"
+              className={`${iconButtonClass} ml-1 border border-black/10 dark:border-white/15`}
               aria-label={user ? "Your account" : "Sign in"}
               title={user ? "Your account" : "Sign in"}
             >
-              <FiUser size={22} />
+              <FiUser size={19} />
             </Link>
-
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            className="lg:hidden hover:opacity-70 transition"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle menu"
-          >
-            {menuOpen ? (
-              <FiX size={30} />
-            ) : (
-              <FiMenu size={30} />
-            )}
-          </button>
+          <div className="flex items-center gap-1 lg:hidden">
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              className={iconButtonClass}
+              aria-label={`Shopping cart${cartCount ? `, ${cartCount} items` : ""}`}
+            >
+              <FiShoppingBag size={20} />
+              {cartCount > 0 && (
+                <span className="absolute right-0.5 top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-[#211d19] px-1 text-[9px] font-semibold text-white dark:bg-[#f4eee5] dark:text-[#211d19]">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((isOpen) => !isOpen)}
+              className={iconButtonClass}
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-navigation"
+            >
+              {menuOpen ? <FiX size={21} /> : <FiMenu size={21} />}
+            </button>
+          </div>
         </nav>
 
-        {/* Mobile Menu */}
         {menuOpen && (
-          <div className="lg:hidden bg-white dark:bg-gray-900 text-gray-900 dark:text-white shadow-lg border-t border-gray-200 dark:border-gray-800">
-            <div className="flex flex-col gap-6 p-6">
+          <div
+            id="mobile-navigation"
+            className="border-t border-black/10 bg-[#faf9f6] px-5 pb-6 pt-3 text-[#211d19] shadow-xl dark:border-white/10 dark:bg-[#171513] dark:text-white lg:hidden"
+          >
+            <nav aria-label="Mobile navigation" className="mx-auto max-w-7xl">
+              <div className="grid gap-1">
+                {navigationLinks.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    className={({ isActive }) =>
+                      `rounded-xl px-4 py-3 text-sm transition ${
+                        isActive
+                          ? "bg-[#eee9e0] font-medium text-[#816444] dark:bg-white/10 dark:text-[#d1b18d]"
+                          : "hover:bg-black/5 dark:hover:bg-white/5"
+                      }`
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                ))}
+              </div>
 
-              <Link
-                to="/"
-                onClick={() => setMenuOpen(false)}
-                className="hover:text-gray-500 dark:hover:text-gray-300 transition"
-              >
-                Home
-              </Link>
-
-              <Link
-                to="/shop"
-                onClick={() => setMenuOpen(false)}
-                className="hover:text-gray-500 dark:hover:text-gray-300 transition"
-              >
-                Shop
-              </Link>
-
-              <Link
-                to="/about"
-                onClick={() => setMenuOpen(false)}
-                className="hover:text-gray-500 dark:hover:text-gray-300 transition"
-              >
-                About
-              </Link>
-
-              <Link
-                to="/contact"
-                onClick={() => setMenuOpen(false)}
-                className="hover:text-gray-500 dark:hover:text-gray-300 transition"
-              >
-                Contact
-              </Link>
-
-              <Link
-                to="/orders"
-                onClick={() => setMenuOpen(false)}
-                className="hover:text-gray-500 dark:hover:text-gray-300 transition"
-              >
-                Orders
-              </Link>
-
-              <Link
-                to={user ? "/account" : "/login"}
-                onClick={() => setMenuOpen(false)}
-                className="hover:text-gray-500 dark:hover:text-gray-300 transition"
-              >
-                {user ? "My account" : "Sign in"}
-              </Link>
-
-              {!user && (
+              <div className="mt-4 grid grid-cols-2 gap-2 border-t border-black/10 pt-4 dark:border-white/10">
                 <Link
-                  to="/signup"
-                  onClick={() => setMenuOpen(false)}
-                  className="hover:text-gray-500 dark:hover:text-gray-300 transition"
+                  to={user ? "/account" : "/login"}
+                  className="flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm transition hover:bg-black/5 dark:hover:bg-white/5"
                 >
-                  Create account
+                  <FiUser />
+                  {user ? "My account" : "Sign in"}
                 </Link>
-              )}
-
-              <Link
-                to="/wishlist"
-                onClick={() => setMenuOpen(false)}
-                className="hover:text-gray-500 dark:hover:text-gray-300 transition"
-              >
-                Wishlist ({wishlistCount})
-              </Link>
-
-              <button
-                onClick={() => {
-                  setMenuOpen(false);
-                  setCartOpen(true);
-                }}
-                className="text-left hover:text-gray-500 dark:hover:text-gray-300 transition"
-              >
-                Cart ({cartCount})
-              </button>
-
-              {/* Mobile Dark Mode */}
-              <button
-                onClick={toggleDarkMode}
-                className="flex items-center gap-3 text-left hover:text-gray-500 dark:hover:text-gray-300 transition"
-              >
-                {darkMode ? (
-                  <>
-                    <FiSun size={20} />
-                    <span>Light Mode</span>
-                  </>
+                {!user ? (
+                  <Link
+                    to="/signup"
+                    className="flex min-h-11 items-center justify-center rounded-full bg-[#211d19] px-4 text-sm font-medium text-white transition hover:bg-[#524435] dark:bg-[#f4eee5] dark:text-[#211d19] dark:hover:bg-white"
+                  >
+                    Create account
+                  </Link>
                 ) : (
-                  <>
-                    <FiMoon size={20} />
-                    <span>Dark Mode</span>
-                  </>
+                  <Link
+                    to="/wishlist"
+                    className="flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm transition hover:bg-black/5 dark:hover:bg-white/5"
+                  >
+                    <FiHeart />
+                    Wishlist <span className="text-[#816444]">{wishlistCount}</span>
+                  </Link>
                 )}
-              </button>
-
-            </div>
+                <button
+                  type="button"
+                  onClick={toggleDarkMode}
+                  className="col-span-2 flex min-h-11 items-center gap-2 rounded-xl px-4 text-left text-sm transition hover:bg-black/5 dark:hover:bg-white/5"
+                >
+                  {darkMode ? <FiSun /> : <FiMoon />}
+                  {darkMode ? "Light appearance" : "Dark appearance"}
+                </button>
+              </div>
+            </nav>
           </div>
         )}
       </header>
 
-      {/* Cart Drawer */}
-      <CartDrawer
-        open={cartOpen}
-        setOpen={setCartOpen}
-      />
+      <CartDrawer open={cartOpen} setOpen={setCartOpen} />
     </>
   );
 };

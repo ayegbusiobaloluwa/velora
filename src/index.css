@@ -2,6 +2,24 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  color-scheme: light;
+  --page-bg: #faf9f6;
+  --page-text: #211d19;
+  --page-muted: #70685f;
+  --page-border: rgb(33 29 25 / 10%);
+  --page-accent: #816444;
+}
+
+html.dark {
+  color-scheme: dark;
+  --page-bg: #11100f;
+  --page-text: #f8f4ed;
+  --page-muted: #bcb2a7;
+  --page-border: rgb(248 244 237 / 12%);
+  --page-accent: #d1b18d;
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 6rem;
@@ -13,6 +31,8 @@ body {
   background: #faf9f6;
   color: #111111;
   transition: background-color 0.3s ease, color 0.3s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 html.dark body {
@@ -38,6 +58,59 @@ a {
 
 .font-display {
   font-family: "Playfair Display", Georgia, serif;
+}
+
+.page-content {
+  animation: page-enter 240ms ease-out both;
+}
+
+.page-content main {
+  background-color: var(--page-bg);
+  color: var(--page-text);
+}
+
+.page-content main h1,
+.page-content main h2 {
+  font-family: "Playfair Display", Georgia, serif;
+  letter-spacing: -0.035em;
+}
+
+.page-content main h1 {
+  font-weight: 500;
+}
+
+.page-content main h2 {
+  font-weight: 500;
+}
+
+.page-content main [class*="border-gray-100"],
+.page-content main [class*="border-gray-200"] {
+  border-color: var(--page-border);
+}
+
+.page-content main input,
+.page-content main textarea,
+.page-content main select {
+  border-radius: 0.875rem;
+}
+
+.page-content main input:focus-visible,
+.page-content main textarea:focus-visible,
+.page-content main select:focus-visible {
+  outline: 2px solid var(--page-accent);
+  outline-offset: 2px;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 ::selection {

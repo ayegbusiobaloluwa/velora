@@ -50,9 +50,7 @@ const Hero = () => {
             className="absolute inset-0 h-full w-full object-cover object-[center_30%] transition duration-700 group-hover:scale-[1.03]"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-          <span className="absolute right-4 top-4 rounded-full border border-white/40 bg-black/20 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.18em] text-white backdrop-blur-sm sm:right-5 sm:top-5">
-            VELORA / 01
-          </span>
+        
           <p className="absolute bottom-[215px] left-4 max-w-[190px] text-sm font-medium leading-6 text-white sm:left-6 sm:text-base xl:bottom-32">
             Made for all the in-between moments.
           </p>
